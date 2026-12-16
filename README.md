@@ -1,180 +1,141 @@
-# RecorAndro
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/370caac8-e316-4fa6-bee0-6a5765e95f06" width="180" alt="RecorAndro logo">
+</p>
 
-<img src="docs/assets/recorandro-icon.png" width="112" height="112" alt="RecorAndro launcher icon">
+<h1 align="center">RecorAndro</h1>
+<p align="center"><strong>From long recordings to transcription-ready packages.</strong></p>
+<p align="center">Android Companion · Local-first audio engineering · A LOPIX project</p>
+<p align="center">
+  <a href="#android-companion">Android app</a> ·
+  <a href="#how-it-works">Workflow</a> ·
+  <a href="#getting-started">Get started</a> ·
+  <a href="#engineering-and-validation">Engineering</a>
+</p>
 
-RecorAndro Companion brings the local Processing Deck into an Android app.
-Termux runs the audio pipeline and keeps the original recordings and sessions.
-See the [Android Companion install guide](docs/ANDROID_COMPANION_RELEASE_EVIDENCE.md#redmi-owner-test-sheet).
+---
 
-For one-command import through verified packages, see
-[process-audio usage and recovery](docs/PROCESS_AUDIO.md).
-For the Android browser UI and current device scope, see
-[v0.1 technical freeze and quick start](docs/V0_1_FREEZE.md).
+## A better starting point for transcription
 
-Android-first, local-only project. Step 1.1 provides Python configuration and
-environment diagnostics. Step 1.2 adds conservative storage preflight and verified
-immutable audio import. Step 2.1 adds managed-original ffprobe inspection.
-Step 2.2 adds Auto/Force/Off normalization with full selected-stream decoding
-and verified independent AAC/M4A artifacts for useful gain. Step 2.2 actual
-Redmi validation is completed and accepted: **FINAL PASS**, with 125/125 Android
-tests (exit code 0) and Python compilation PASS. Quiet Auto and usable Force
-fixtures applied gain; usable Auto and quiet Off fixtures succeeded without a
-derivative. The existing real lecture completed with `auto_already_usable_level`,
-gain 0 and no normalized derivative, errors or warnings. Its original size and
-SHA-256 were independently verified unchanged; session state remains `imported`
-and successful normalization metadata was persisted and verified. See
-[accepted Android normalization evidence](docs/SESSION_NORMALIZATION.md#accepted-android-validation--final-pass).
+A lecture, meeting or workshop may end with an hour of audio, several photos of slides or whiteboards, and a collection of files that still need to be prepared before transcription can begin. RecorAndro turns that unstructured recording into a consistent, organized set of inputs for the next stage of the workflow.
 
-From the repository root (Python >=3.10), set an explicit owned data directory:
+Built for **authorized recordings in lecture halls, meetings and study sessions**, RecorAndro processes existing audio locally, normalizes levels when needed, splits long recordings into manageable segments, and exports verified ZIP packages with audio and readable metadata. Optional photographs preserve additional context from the same session without complicating the audio-only export workflow.
+
+The project brings a Python/FFmpeg processing engine into an installable Android companion, rather than requiring a desktop editing session for every recording. Its goal is to reduce repetitive preparation before human or AI-assisted transcription — while keeping the original recording intact and media processing on the device. RecorAndro prepares the inputs; it does not generate the transcript itself.
+
+**Current product:** signed Android Companion `v0.2.0-android-rc1`, powered by the local Termux runtime and Python engine `0.1.0`. The Processing Deck is also available through a local browser interface for demonstration and fallback use. The companion requires manual Termux startup and pairing; a standalone Android runtime is a future direction.
+
+## Android Companion
+
+The Android application is the primary product interface. Select an existing recording, optionally attach relevant images, follow verified processing milestones, and access the resulting packages — through three focused screens.
+
+<table>
+  <tr>
+    <th width="33%">01 · New run</th>
+    <th width="33%">02 · Processing</th>
+    <th width="33%">03 · Export</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://github.com/user-attachments/assets/61ee0333-bc12-45af-9ca5-ef37c7167897" width="230" alt="Android companion New run screen on a Redmi Note 10 Pro"></td>
+    <td align="center"><img src="https://github.com/user-attachments/assets/f8d1849c-943f-4a81-9921-61a4ec2ad22b" width="230" alt="Android companion showing an active run and its last verified milestone"></td>
+    <td align="center"><img src="https://github.com/user-attachments/assets/c042a9e2-f7ab-400b-9f31-67744723aba9" width="230" alt="Android companion offering native Save As and Share for a verified ZIP"></td>
+  </tr>
+  <tr>
+    <td>Choose audio and optional photos.</td>
+    <td>Track the actual processing state.</td>
+    <td>Save or share verified packages.</td>
+  </tr>
+</table>
+
+<sub>Development captures: New run on a physical Redmi Note 10 Pro; Processing and native ZIP actions on an Android 12 emulator. These are functional captures, not conceptual mockups.</sub>
+
+## How it works
+
+```text
+Authorized recording + optional photos
+                |
+                v
+     Import & preserve original
+                |
+                v
+   Inspect -> Normalize -> Segment
+                |
+                v
+      Verify audio and manifests
+                |
+                v
+     Part ZIPs + optional archive
+                |
+                v
+   Human or AI-assisted transcription
+           (external tools)
+```
+
+- **Audio preparation:** FFmpeg/ffprobe inspection, Auto/Force/Off normalization, deterministic segmentation and independent audio-part verification. Long recordings target roughly 25-minute segments with a five-second end overlap, avoiding gaps and unnecessarily short tails.
+- **Structured context:** JSON and Markdown manifests describe the recording, part boundaries and source-relative timing. Optional images retain available metadata and an indexed session association; camera timestamps are treated as hints, not exact audio synchronization or semantic image analysis.
+- **Reliable delivery:** Each part ZIP contains its audio and two manifests. A separate, optional Full Archive can preserve applicable originals, photo context and generated documents. The default is audio-part packaging without Full Archive.
+- **Recovery and privacy:** Managed originals remain immutable, output integrity is checked with hashes, and recoverable sessions resume from verified milestones. Processing is local; sharing with a transcription service is a separate, deliberate user action.
+
+## Engineering and validation
+
+RecorAndro is an end-to-end Android and media-processing engineering project: an installable application, a local processing pipeline, persistent session state, and a verified export contract. The mobile companion was developed in Java around the existing Processing Deck instead of duplicating the audio engine.
+
+| Layer | Implementation |
+| --- | --- |
+| Android application | Java, Android SDK, WebView, Android document picker, native ZIP Save As/Share |
+| Local interface | Responsive HTML, CSS and vanilla JavaScript; authenticated HTTP loopback |
+| Processing engine | Python 3.10+, FFmpeg, ffprobe; Termux on Android |
+| Reliability | Immutable imports, storage preflight, SHA-256, artifact registry, atomic publication, resume/retry |
+| Build & verification | Gradle, JVM unit tests, Python unittest, Android emulator and physical-device checks |
+
+### Evidence from development
+
+| Result | Recorded evidence |
+| --- | --- |
+| **295/295** | Historical Android core acceptance tests passed, including the optional attachment subsystem. |
+| **~61.5 minutes → 3 ZIPs** | A real long-form M4A completed on a physical Redmi Note 10 Pro through the browser Processing Deck. The managed original passed a separate read-only integrity comparison. |
+| **Native export & recovery** | Android 12 emulator tests verified Save As and Share receiver hashes, cancellation, and interrupted M4A recovery under the same session ID. |
+| **Signed Android RC1** | Release APK built and signature verified; nine focused JVM tests passed in the final-icon build. |
+
+The physical Redmi A4 companion build completed audio processing and displayed verified exports. Full physical-device acceptance of the final signed RC1, including native Save As, Share and interrupted recovery, remains incomplete in the recorded release evidence. These results are not claims of universal Android compatibility or a measured transcription-speed improvement.
+
+### Development milestones
+
+| Phase | Milestone |
+| --- | --- |
+| Audio foundation | Android/Termux compatibility, immutable import, inspection and normalization |
+| Processing engine | Segmentation, overlapping exports, persistent state and recovery |
+| Package workflow | Deterministic manifests, verified ZIPs, optional photo attachments and full archive |
+| Mobile product | Processing Deck, Android companion, native file selection, export and signed release candidate |
+
+## Getting started
+
+**Android companion requirements:** Android 12 or newer (minimum API 31), Termux, Python 3.10+, FFmpeg and ffprobe. The APK is a companion to the local runtime, not a standalone installer for the processing engine.
+
+From the reviewed source checkout in Termux, start the Processing Deck:
 
 ```sh
 export RECORANDRO_DATA_ROOT="$HOME/recorandro-data"
-python -m recorandro doctor --json
-python -m unittest discover -s tests -v
-python tools/check_media_capabilities.py
+python -m recorandro.mobile_ui --port 8765
 ```
 
-See [Termux installation and actual-device capability verification](docs/TERMUX_ENVIRONMENT.md).
-Step 1.1 actual Redmi/Termux capability validation is accepted in
-[its report](docs/STEP_1_1_REPORT.md). Step 1.2 actual-device validation is completed:
-47/47 Android tests and small Unicode WAV / real lecture M4A imports passed.
-This validates immutable import. Step 2.1 actual-device validation is completed
-and accepted: **FINAL PASS**, with 84/84 Android tests and successful inspection
-of the existing real lecture session without re-import. Duration was independently
-confirmed and original integrity verified before/after; decoder eligibility
-remains unverified. See [accepted inspection evidence](docs/SESSION_INSPECTION.md).
+Open the companion and pair using the current private launch code printed by Termux. Alternatively, open the complete private URL in a browser on the same device. Select a recording, process it and export the verified result. Raw AAC can be rejected when safe duration verification is unavailable; M4A, MP3 and WAV are the preferred inputs.
 
-Temporary technical import CLI (from the repository root):
+The final signed Android RC1 has been built; GitHub Release publication is pending. Follow the [Android installation and release guide](docs/ANDROID_COMPANION_RELEASE_EVIDENCE.md) for the reviewed artifact and device instructions.
 
-```sh
-python -m recorandro import-audio "$HOME/lecture-audio.m4a" --profile lecture --provision-seconds 7200 --archive profile
-```
+## Technical documentation
 
-`--provision-seconds` is a required user-supplied duration budget, not measured
-media duration. No default Lecture archive choice is made. See
-[session import, storage formula and Termux validation](docs/SESSION_IMPORT.md).
+| Topic | Reference |
+| --- | --- |
+| Product scope and quick start | [Core technical freeze](docs/V0_1_FREEZE.md) · [CLI workflow](docs/PROCESS_AUDIO.md) |
+| Android architecture | [Companion architecture](docs/ANDROID_COMPANION_ARCHITECTURE.md) · [Mobile UI](docs/MOBILE_UI_PROTOTYPE.md) |
+| Audio and context | [Media contract](docs/MEDIA_CONTRACT.md) · [Manifests](docs/MANIFEST_SCHEMA.md) · [Visual attachments](docs/VISUAL_ATTACHMENTS.md) |
+| Integrity and recovery | [Session recovery](docs/SESSION_RECOVERY.md) · [Packaging](docs/PACKAGE_AND_ARCHIVE.md) |
+| Release evidence | [Core acceptance](docs/V0_1_RELEASE_EVIDENCE.md) · [Android RC1 evidence](docs/ANDROID_COMPANION_RELEASE_EVIDENCE.md) |
 
-Inspect an existing imported session using its stored session identifier:
+## Looking ahead
 
-```sh
-python -m recorandro inspect-session "$session_id"
-# Explicit retry after a failed/interrupted inspection:
-python -m recorandro inspect-session "$session_id" --retry
-```
+The next product direction is a self-contained Android runtime that removes the manual Termux setup, with broader device qualification and easier handoff to external transcription workflows. A dedicated portfolio showcase can present the recording-to-package journey without adding complexity to the application itself.
 
-This probes only the verified managed original, preserves imported bytes, and
-returns JSON metadata, integrity outcomes, warnings and processing blockers.
-Probe success does not certify full decoding or normalization readiness. See
-[inspection schema, safeguards and existing real-lecture Termux validation](docs/SESSION_INSPECTION.md).
+---
 
-Evaluate normalization for an already inspected session (Auto is the default):
-
-```sh
-python -m recorandro normalize-session "$session_id"
-python -m recorandro normalize-session "$session_id" --mode force
-python -m recorandro normalize-session "$session_id" --mode off
-# Explicit retry after failed/interrupted normalization:
-python -m recorandro normalize-session "$session_id" --mode auto --retry
-```
-
-Successful no-gain decisions retain the original and create no normalized audio.
-New boosts receive attempt-owned verified outputs; prior outputs are preserved.
-Input loudness fields are under `normalization.input_levels`, not `measurement`.
-See [normalization policy, host and accepted Android evidence, transfer and existing-lecture validation](docs/SESSION_NORMALIZATION.md).
-Analyze and save a nominal segmentation plan from that completed working source:
-
-```sh
-python -m recorandro plan-session "$session_id"               # Auto default
-python -m recorandro plan-session "$session_id" --mode force
-python -m recorandro plan-session "$session_id" --mode off
-python -m recorandro plan-session "$session_id" --retry        # Failed/interrupted plan
-```
-
-This performs read-only quiet analysis when multiple useful parts are feasible;
-it never normalizes again or cuts/exports audio. The fixed count and 600–1620 s
-multi-part bounds preserve complete source coverage without tiny tails. See
-[frozen planning policy, metadata, host fixtures and Android procedure](docs/SESSION_SEGMENTATION.md).
-Step 2.3 actual-device validation is completed and accepted: **FINAL PASS**,
-with 170/170 Android tests, zero failures or skips, and Python compilation PASS
-on the Redmi Note 10 Pro in ordinary non-root Termux. The existing lecture
-`d0c39956c17943299dd17e67bf6d1d68` used its verified managed original after
-normalization Auto's no-gain outcome. Auto and Force planned three nominal parts
-of 1500 / 1500 / 691.787029 seconds; Off covered the full 3691.787029-second source
-in one part. There were no qualifying quiet intervals; both Auto boundaries used
-`fallback_target`, and repeated Auto plans had identical nominal boundaries.
-All modes covered source end without errors, silence removal, export, cutting
-or re-normalization. See
-[accepted Android planning evidence](docs/SESSION_SEGMENTATION.md#accepted-android-validation--step-23-final-pass).
-
-Step 2.4 adds verified audio export from the **latest completed saved plan**:
-
-```sh
-python -m recorandro export-session "$session_id"
-# Explicit retry after a failed/interrupted export:
-python -m recorandro export-session "$session_id" --retry
-```
-
-It verifies the plan hash and current working-source revision, applies the frozen
-end-only five-second overlap, then independently encodes and fully decodes each
-part before atomic publication. Compatible full-length one-part AAC/M4A or MP3
-results are independent exact byte copies. Completed parts survive failures and
-are verified again before reuse. No replanning or normalization occurs.
-See [export policy, ownership/retry metadata, host evidence and existing-lecture Android validation](docs/SESSION_EXPORT.md).
-Step 2.4 actual-device validation is completed and accepted: **FINAL PASS**,
-with 203/203 Android tests PASS and Python compilation PASS. The existing
-3691.787029-second lecture exported three verified AAC-LC/M4A parts with measured
-durations of 1505, 1505 and 691.787007 seconds. Five-second overlap, no gaps and
-complete source-end coverage were verified; independent SHA-256 and size checks
-passed for all three outputs and the original. Manual listening verification
-was explicitly waived; no listening PASS is claimed. See
-[accepted Android export evidence](docs/SESSION_EXPORT.md#accepted-android-validation--step-24-final-pass).
-Part 1 acceptance covers the audio engine; package/archive work is described below.
-
-Step 3.1 adds persistent processing progress and a classified artifact registry
-alongside the existing import/stage records. Technical status supports legacy
-sessions and checks the current source/revision evidence:
-
-```sh
-python -m recorandro status "$session_id"
-```
-
-See [state schema, registry, actual host examples and pending Redmi validation](docs/SESSION_STATE.md).
-Step 3.2 adds local resume/retry from the verified audio frontier:
-
-```sh
-python -m recorandro resume "$session_id"
-python -m recorandro retry "$session_id" audio_export
-```
-
-See [recovery decisions, publication evidence, locks and controlled Android interruption tests](docs/SESSION_RECOVERY.md).
-Steps 3.1 and 3.2 received FINAL PASS (Android 225/225 and 250/250 respectively).
-Step 4.1 adds deterministic session/part JSON and Markdown manifests and an
-operational processing report over verified audio:
-
-```sh
-python -m recorandro manifest-session "$session_id"
-```
-
-Repeated generation is a verified no-op. See [schema, publication/recovery and exact Redmi
-validation](docs/MANIFEST_SCHEMA.md).
-Final UI remains unimplemented.
-
-Step 4.1 received FINAL PASS (265/265 Android tests). Step 4.2 received FINAL PASS
-(285/285 Android tests), adding deterministic audio-only part ZIPs and an optional compact full archive:
-
-```sh
-python -m recorandro package-session "$session_id"
-python -m recorandro archive-session "$session_id" --decision on
-```
-
-Resume reaches the required `packaged` frontier. Archive outcomes remain separate
-and nonblocking; unresolved Lecture defaults never trigger archive creation.
-See [package/archive policy, storage check and controlled Redmi measurements](docs/PACKAGE_AND_ARCHIVE.md).
-The accepted lecture archive contained 18 members and 103,143,715 bytes.
-Full Archive defaults to OFF in the browser and `process-audio` workflows.
-
-Step 5.1 adds optional photo attachments. Zero-photo sessions require
-no migration or visual files. See [intake/index/archive semantics and Redmi
-validation](docs/VISUAL_ATTACHMENTS.md). Photo metadata is a timing hint only;
-audio part ZIPs remain unchanged. Step 5.1 received independent FINAL PASS; see
-the [dated Part 2 close-out and scope waiver](docs/STEP5_1_REVIEW.md#2026-11-20--step-52--part-2-acceptance-close-out).
+<p align="center"><sub>Developed by LOPIX · Android audio processing & transcription preparation</sub></p>
